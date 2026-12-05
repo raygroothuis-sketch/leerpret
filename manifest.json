@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Leren met Kikker",
-  "short_name": "Leren met Kikker",
+  "name": "Samen Leren",
+  "short_name": "Samen Leren",
   "lang": "nl",
-  "description": "Spelenderwijs leren met cijfers, letters en aanwijsspelletjes.",
+  "description": "Spelenderwijs leren met cijfers, letters, kleuren en puzzels.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
