@@ -1,9 +1,8 @@
-const CACHE = 'leerpret-pwa-2.14.2-v1';
-const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./logo.png'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('leerpret-pwa-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
- if(e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
- if(e.request.mode === 'navigate') { e.respondWith(fetch(e.request).then(r=>{if(!r.ok)throw Error('offline');return r;}).catch(()=>caches.open(CACHE).then(c=>c.match('./index.html')))); return; }
- e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r || fetch(e.request)));
+const CACHE = "leerpret-pwa-2.14.46-v1";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./logo.png", "./animaties/prinses-dance.mp4", "./animaties/prinses-bike.mp4", "./animaties/prinses-slide.mp4", "./animaties/prinses-swing.mp4"];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate', e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('leerpret-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch', e=>{
+ if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;
+ e.respondWith((async()=>{const c=await caches.open(CACHE);const r=await c.match(e.request);if(r){const range=e.request.headers.get('range');if(range&&new URL(e.request.url).pathname.endsWith('.mp4')){const b=await r.arrayBuffer();const m=/^bytes=(\d*)-(\d*)$/.exec(range);if(!m)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+b.byteLength}});let a=m[1]?Number(m[1]):Math.max(0,b.byteLength-Number(m[2]));let z=m[1]&&m[2]?Math.min(Number(m[2]),b.byteLength-1):b.byteLength-1;if(a>z||a>=b.byteLength)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+b.byteLength}});return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'video/mp4','Content-Range':`bytes ${a}-${z}/${b.byteLength}`,'Content-Length':String(z-a+1),'Accept-Ranges':'bytes'}});}return r;}if(e.request.mode==='navigate')return (await c.match('./index.html'))||fetch(e.request);return fetch(e.request);})());
 });
